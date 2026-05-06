@@ -112,8 +112,6 @@ def main():
                 i += 1
                 CAMERA = int(sys.argv[i])
                 
-    
-                
     cap = cv2.VideoCapture(CAMERA)
     with HandLandmarker.create_from_options(options) as landmarker:
         fingers = -1
