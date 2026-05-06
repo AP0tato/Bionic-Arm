@@ -5,8 +5,6 @@
 #include <sys/socket.h>
 #include <netinet/in.h>
 
-#define PORT 5000
-
 void handleCommand(const char* cmd) 
 {
     // This placeholder, replace
@@ -18,8 +16,16 @@ void handleCommand(const char* cmd)
     else if (strcmp(cmd, "BASE_RIGHT") == 0) printf("→ Base right\n");
 }
 
-int main() 
+int main(int argc, char **argv) 
 {
+    int PORT = 5000;
+
+    for(size_t i = 0; i < argc; i++)
+    {
+        if(strcmp(argv[i], "-p") == 0 && i + 1 < argc)
+            PORT = atoi(argv[++i]);
+    }
+
     int sock = socket(AF_INET, SOCK_DGRAM, 0);
 
     struct sockaddr_in addr = {0};

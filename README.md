@@ -28,8 +28,7 @@ pip install mediapipe opencv-python
 ### Running
 
 ``` bash
-# In the following files, change the ip to that of the rasberry pi's
-./setup.sh
-./deploy.sh
-./run.sh
+./run.sh -i [YOUR_IP] -p [YOUR_PORT] -c [YOUR CAMERA]
+
+./run.sh -h # For help
 ```

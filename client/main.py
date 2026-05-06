@@ -1,6 +1,6 @@
-# detector.py
 import mediapipe as mp
 import cv2
+import sys
 
 BaseOptions = mp.tasks.BaseOptions
 HandLandmarker = mp.tasks.vision.HandLandmarker
@@ -90,34 +90,59 @@ def draw_landmarks(frame, landmarks):
         cv2.circle(frame, (cx, cy),
                    8 if is_tip else 5,
                    (0, 255, 0) if is_tip else (255, 255, 255), -1)
+        
+def find_camera(name_hint="iPhone"):
+    # Try indices and pick the one matching the hint
+    for i in range(5):
+        cap = cv2.VideoCapture(i)
+        if cap.isOpened():
+            # AVFoundation backend on Mac exposes device name
+            backend = cap.getBackendName()
+            print(f"Index {i}: backend={backend}")
+            cap.release()
 
-cap = cv2.VideoCapture(0)
+def main():
+    # find_camera()
+    
+    CAMERA = 0
+    
+    for i in range(len(sys.argv)):
+        if(sys.argv[i] == "-c"):
+            if(i + 1 < len(sys.argv)):
+                i += 1
+                CAMERA = int(sys.argv[i])
+                
+    
+                
+    cap = cv2.VideoCapture(CAMERA)
+    with HandLandmarker.create_from_options(options) as landmarker:
+        fingers = -1
+        while True:
+            ret, frame = cap.read()
+            if not ret:
+                break
 
-with HandLandmarker.create_from_options(options) as landmarker:
-    fingers = -1
-    while True:
-        ret, frame = cap.read()
-        if not ret:
-            break
+            frame = cv2.flip(frame, 1)
+            rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+            mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
+            result = landmarker.detect(mp_image)
 
-        frame = cv2.flip(frame, 1)
-        rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-        mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
-        result = landmarker.detect(mp_image)
+            if result.hand_landmarks:
+                landmarks = result.hand_landmarks[0]
+                fingers = count_fingers(landmarks)
+                draw_landmarks(frame, landmarks)
+                print(fingers, flush=True)
+            else:
+                fingers = -1
+                print(-1, flush=True)
 
-        if result.hand_landmarks:
-            landmarks = result.hand_landmarks[0]
-            fingers = count_fingers(landmarks)
-            draw_landmarks(frame, landmarks)
-            print(fingers, flush=True)
-        else:
-            fingers = -1
-            print(-1, flush=True)
-
-        draw_info_box(frame, fingers)
-        cv2.imshow("Gesture Control — Bionic Arm", frame)
-        if cv2.waitKey(1) == ord('q'):
-            break
-
-cap.release()
-cv2.destroyAllWindows()
+            draw_info_box(frame, fingers)
+            cv2.imshow("Gesture Control — Bionic Arm", frame)
+            if cv2.waitKey(1) == ord('q'):
+                break
+            
+    cap.release()
+    cv2.destroyAllWindows()
+            
+if __name__ == "__main__":
+    main()

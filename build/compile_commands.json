@@ -1,8 +1,0 @@
-[
-{
-  "directory": "/Users/Ali/Documents/Bionic Arm/build",
-  "command": "/usr/bin/clang++ -isystem /opt/homebrew/Cellar/opencv/4.13.0_10/include/opencv4 -g -std=gnu++17 -o CMakeFiles/gesture_sender.dir/client/main.cpp.o -c \"/Users/Ali/Documents/Bionic Arm/client/main.cpp\"",
-  "file": "/Users/Ali/Documents/Bionic Arm/client/main.cpp",
-  "output": "/Users/Ali/Documents/Bionic Arm/build/CMakeFiles/gesture_sender.dir/client/main.cpp.o"
-}
-]
